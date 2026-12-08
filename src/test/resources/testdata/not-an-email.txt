@@ -1,0 +1,1 @@
+This is a plain text file, not an .eml message. It is used to check that wrong file types are rejected.

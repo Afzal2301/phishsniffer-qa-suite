@@ -1,0 +1,10 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PhishSniffer UI Suite" verbose="1">
+    <test name="Smoke and Regression">
+        <classes>
+            <class name="com.phishsniffer.qa.tests.LoginTest"/>
+            <class name="com.phishsniffer.qa.tests.RegisterTest"/>
+            <class name="com.phishsniffer.qa.tests.ScanTest"/>
+        </classes>
+    </test>
+</suite>

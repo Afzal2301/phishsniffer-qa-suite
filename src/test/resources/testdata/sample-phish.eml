@@ -1,0 +1,19 @@
+From: "Account Security" <security-alert@accounts-verify-login.example.net>
+Reply-To: helpdesk.verify@gmail.com
+To: student@example.com
+Subject: Urgent: Your account will be suspended in 24 hours
+Date: Mon, 07 Dec 2026 09:15:00 +0000
+Message-ID: <qa-sample-0001@accounts-verify-login.example.net>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="UTF-8"
+
+Dear customer,
+
+We detected unusual activity on your account. To avoid suspension you must
+confirm your details within 24 hours.
+
+Verify your account now: http://paypa1-secure-login.example.com/verify?id=48213
+
+If you do not act, your account will be closed permanently.
+
+Support Team
