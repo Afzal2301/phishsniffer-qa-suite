@@ -1,10 +1,6 @@
 package com.phishsniffer.qa.base;
 
 import java.io.File;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -21,11 +17,8 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
 
-/**
- * Starts and stops the browser for every test and saves a screenshot when a test fails.
- * Run headless with:  mvn test -Dheadless=true
- * Point at another site with:  mvn test -DbaseUrl=http://localhost:8000
- */
+import static io.restassured.RestAssured.given;
+
 public class BaseTest {
 
     protected static final String BASE_URL =
@@ -33,35 +26,19 @@ public class BaseTest {
 
     protected WebDriver driver;
 
-    /** The app is on Render's free tier and sleeps when idle, so wake it up once before any test. */
     @BeforeSuite(alwaysRun = true)
-    public void wakeUpServer() {
-        HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(30))
-                .build();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL))
-                .timeout(Duration.ofSeconds(60))
-                .GET()
-                .build();
-
+    public void wakeUpServer() throws InterruptedException {
         for (int attempt = 1; attempt <= 12; attempt++) {
             try {
-                HttpResponse<String> response =
-                        client.send(request, HttpResponse.BodyHandlers.ofString());
-                if (response.statusCode() == 200) {
+                if (given().get(BASE_URL).statusCode() == 200) {
                     return;
                 }
-            } catch (Exception ignored) {
-                // server still waking up, try again
+            } catch (Exception e) {
+                System.out.println("Server not ready: " + e.getMessage());
             }
-            try {
-                Thread.sleep(10_000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
+            Thread.sleep(10_000);
         }
+        throw new IllegalStateException("Server did not wake up");
     }
 
     @BeforeMethod(alwaysRun = true)
