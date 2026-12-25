@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["scan_id", "scan_type", "risk_score", "verdict", "narrative", "iocs", "details"],
+  "properties": {
+    "scan_id": {"type": "integer"},
+    "scan_type": {"type": "string"},
+    "risk_score": {"type": "number", "minimum": 0, "maximum": 100},
+    "verdict": {"type": "string", "enum": ["Clear", "Suspicious", "Malicious", "Unknown"]},
+    "narrative": {"type": "string", "minLength": 1},
+    "iocs": {"type": "array"},
+    "details": {"type": "object"}
+  }
+}

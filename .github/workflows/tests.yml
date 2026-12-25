@@ -1,11 +1,11 @@
-name: PhishSniffer UI tests
+name: PhishSniffer tests
 
 on:
   push:
   workflow_dispatch:
 
 jobs:
-  ui-tests:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,12 +15,14 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Run tests (headless Chrome)
-        run: mvn -B test -Dheadless=true
+        run: mvn -B test -Dheadless=true -Denv=prod
       - name: Upload reports and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
           path: |
+            reports
+            screenshots
+            logs
             target/surefire-reports
-            target/screenshots

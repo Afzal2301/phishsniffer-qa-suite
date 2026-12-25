@@ -1,0 +1,5 @@
+[
+  {"testName": "short username", "username": "ab", "email": "{unique}@example.com", "password": "Test@12345", "status": 400},
+  {"testName": "short password", "username": "{unique}", "email": "{unique}@example.com", "password": "12345", "status": 400},
+  {"testName": "bad email", "username": "{unique}", "email": "not-an-email", "password": "Test@12345", "status": 422}
+]

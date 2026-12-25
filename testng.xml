@@ -1,10 +1,14 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="PhishSniffer UI Suite" verbose="1">
-    <test name="Smoke and Regression">
-        <classes>
-            <class name="com.phishsniffer.qa.tests.LoginTest"/>
-            <class name="com.phishsniffer.qa.tests.RegisterTest"/>
-            <class name="com.phishsniffer.qa.tests.ScanTest"/>
-        </classes>
+<suite name="PhishSniffer Full Suite" parallel="classes" thread-count="2" verbose="1">
+    <test name="Regression">
+        <groups>
+            <run>
+                <exclude name="known-bug"/>
+                <exclude name="failure-demo"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.qa.tests.*"/>
+        </packages>
     </test>
 </suite>

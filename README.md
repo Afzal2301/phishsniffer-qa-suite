@@ -1,43 +1,104 @@
 # PhishSniffer QA Suite
 
-Automated UI tests for [PhishSniffer](https://phishsniffer.onrender.com), my full-stack phishing analysis platform
-(FastAPI backend, JavaScript single-page frontend). This project tests the live app end to end like a user would:
-register, login, logout and scanning an `.eml` file.
+Automated UI and API tests for [PhishSniffer](https://phishsniffer.onrender.com), a phishing analysis platform I built with a FastAPI backend and a JavaScript single-page frontend. Application code: [PhishSniffer](https://github.com/Afzal2301/PhishSniffer).
 
-**Status:** in progress. Core flows are automated; more cases are planned (see `TEST_CASES.md`).
+## What is covered
+
+| Layer | Coverage |
+|---|---|
+| UI | Register, login, logout, `.eml` upload and report |
+| API | Auth, scanning, history, export, delete |
+| Contract | JSON schema checks for user, token and scan responses |
+| Security | Invalid token, missing login, access to another user's scan |
+| Known bugs | A separate suite for confirmed defects, listed in [BUG_LOG.md](BUG_LOG.md) |
+
+Test cases are listed in [TEST_CASES.md](TEST_CASES.md).
 
 ## Tech stack
-- Java 11+, Maven
-- Selenium WebDriver 4 (Chrome)
-- TestNG
-- Page Object Model
-- GitHub Actions (headless run on every push)
-- REST Assured (server wake-up and test user setup)
-## Project structure
+
+Java 17, Maven, Selenium WebDriver 4, TestNG, REST Assured, Log4j2, Extent Reports, Docker (Selenium Grid), GitHub Actions.
+
+## Design
+
+- Page Object Model with one class per screen and shared actions in `BasePage`.
+- One API class per area, with shared request and response specs in `Specs`.
+- One browser per thread using `ThreadLocal`, with test classes running in parallel.
+- Environment selected with `-Denv`. The default is `local`.
+- Setting priority: `-Dkey=value`, then `env/<name>.properties`, then `config.properties`.
+- Tests create their own users, so they do not depend on existing accounts.
+
 ```
-src/test/java/com/phishsniffer/qa
-  base/   BaseTest      browser start/stop, wakes the free-tier server, screenshot on failure
-  pages/  *Page         one class per screen (Login, Register, Dashboard, Scan, Results, Home)
-  utils/  ApiClient     creates test users through the API; TestData for unique names and file paths
-  tests/  *Test         LoginTest, RegisterTest, ScanTest
-src/test/resources/testdata   sample .eml files and a wrong-type file
-testng.xml                    suite definition
-TEST_CASES.md                 the full test case list and what is automated
-BUG_LOG.md                    bugs found in PhishSniffer while testing
+src/main/java/com/qa/framework
+  api/        API calls and specs
+  config/     ConfigReader
+  driver/     DriverFactory
+  listeners/  TestListener
+  models/     request and test data records
+  pages/      page objects
+  reports/    ExtentManager, ExtentTestManager
+  utils/      screenshots, JSON reader, test data, server wake-up
+src/main/resources
+  config.properties, log4j2.xml, env/
+src/test/java/com/qa
+  base/  dataproviders/  tests/
+src/test/resources
+  schemas/  testdata/
 ```
+
+## Prerequisites
+
+- JDK 17 or newer
+- Maven
+- Google Chrome (Microsoft Edge too for the cross-browser suite)
+- Docker (only for Grid)
 
 ## How to run
-1. Install JDK 11 or newer and Google Chrome.
-2. Open the folder in IntelliJ (open `pom.xml` as a project) and let Maven download the dependencies.
-3. Right-click `testng.xml` and choose Run, or from a terminal:
-   ```
-   mvn test
-   mvn test -Dheadless=true                      (no browser window)
-   mvn test -DbaseUrl=http://localhost:8000      (test a local copy instead of the live site)
-   ```
-4. Reports: `target/surefire-reports`. Screenshots of failed tests: `target/screenshots`.
+
+Against the live app:
+
+| What | Command |
+|---|---|
+| Full suite | `mvn clean test -Denv=prod` |
+| Headless | `mvn clean test -Denv=prod -Dheadless=true` |
+| Smoke | `mvn clean test -Denv=prod -DsuiteXmlFile=testng-smoke.xml` |
+| Chrome and Edge | `mvn clean test -Denv=prod -DsuiteXmlFile=testng-crossbrowser.xml` |
+| Known bugs (expected to fail) | `mvn clean test -Denv=prod -DsuiteXmlFile=testng-known-bugs.xml` |
+| Screenshot demo (fails on purpose) | `mvn clean test -Denv=prod -DsuiteXmlFile=testng-failure-demo.xml` |
+
+Against a local copy of the app running on `http://localhost:8000`:
+
+```
+mvn clean test
+```
+
+On Selenium Grid:
+
+```
+docker compose up -d
+mvn clean test -Denv=prod -DuseGrid=true
+docker compose down
+```
+
+## Reports
+
+| Output | Location |
+|---|---|
+| Extent report | `reports/` |
+| Screenshots of failed UI tests | `screenshots/` |
+| Log file | `logs/automation.log` |
+
+## Continuous integration
+
+GitHub Actions runs the full suite headless against the live app on every push and uploads the reports.
 
 ## Notes
-- The live app runs on a free Render plan that sleeps when idle, so the suite wakes it up before the first test.
-- Tests that need an existing user create one through the API first, so they stay fast and independent.
-- Every run uses fresh usernames, so tests can be re-run any number of times.
+
+- The live app runs on a free plan that sleeps when idle, so the suite wakes it first.
+- Test runs create accounts and scans on the target app.
+- Scan results depend on external threat intelligence services, so tests check the structure and range of a report, not an exact score.
+
+## Roadmap
+
+1. Database checks with JDBC against a local SQLite database: password is stored hashed, each scan is linked to the right user, and delete removes the row.
+2. UI tests for history, export and URL scan, which are covered at API level today.
+3. Cucumber for a few business-readable scenarios (optional).

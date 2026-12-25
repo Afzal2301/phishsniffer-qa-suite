@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PhishSniffer Known Bugs"  verbose="1">
+    <test name="Known bugs">
+        <groups>
+            <run>
+                <include name="known-bug"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.qa.tests.api"/>
+        </packages>
+    </test>
+</suite>

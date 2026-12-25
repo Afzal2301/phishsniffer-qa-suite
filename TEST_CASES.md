@@ -13,8 +13,11 @@
 | TC-05 | Login | Login with empty fields | "Enter your username" | Automated |
 | TC-06 | Scan | Upload a valid .eml file (no login) | Report with risk score 0-100, verdict and AI narrative | Automated |
 | TC-07 | Scan | Upload a file that is not .eml | Rejected with an error message | Automated |
-| TC-08 | Dashboard | Scan while logged in, then open dashboard/history | New scan appears in the list | Planned |
+| TC-08 | Dashboard | Scan while logged in, then open dashboard/history | New scan appears in the list | Automated (API) |
 | TC-09 | Login | Sign out and confirm | Back to the logged-out home page | Automated |
-| TC-10 | Scan | Scan `latimes-link.eml` (link to latimes.com) | Link should NOT be flagged as typosquatting | Manual (fails, see BUG-001) |
-| TC-11 | Scan | Scan a URL on the "URL SCAN" tab | Report opens | Planned |
-| TC-12 | Export | Export a report as JSON/PDF/HTML (logged in) | File downloads | Planned |
+| TC-10 | Scan | Scan `latimes-link.eml` (link to latimes.com) | Link should NOT be flagged as typosquatting | Automated in known-bugs suite (BUG-001) |
+| TC-11 | Scan | Scan a URL | Report returned | Automated (API) |
+| TC-12 | Export | Export a report as JSON/PDF/HTML (logged in) | File returned | Automated (API) |
+| SEC-01 | Security | Call /auth/me with a made-up token | 401 | Automated |
+| SEC-02 | Security | Open history without login | 401 | Automated |
+| SEC-03 | Security | Read, export or delete another user's scan | 404 | Automated |

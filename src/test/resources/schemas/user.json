@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["id", "username", "email", "is_active", "created_at"],
+  "properties": {
+    "id": {"type": "integer"},
+    "username": {"type": "string"},
+    "email": {"type": "string"},
+    "is_active": {"type": "boolean"},
+    "created_at": {"type": "string"}
+  },
+  "not": {"anyOf": [{"required": ["password"]}, {"required": ["hashed_password"]}]}
+}

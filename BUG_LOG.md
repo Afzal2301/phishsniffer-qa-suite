@@ -1,41 +1,63 @@
 # Bug log: PhishSniffer v2.0
 
-Found while testing the live app at https://phishsniffer.onrender.com (December 2026).
+**Environment:** https://phishsniffer.onrender.com
+**Last automated run:** 25 December 2026
 
-| ID | Severity | Title | Status |
-|----|----------|-------|--------|
-| BUG-001 | Medium | Real domain flagged as typosquatting (false positive) | Observed on live app |
-| BUG-002 | Low | Guest scan report disappears on page refresh | To verify on live app |
-| BUG-003 | Low | Wrong file type from the file picker is only rejected after a full scan, with a vague message | To verify on live app (TC-07 covers it) |
-| BUG-004 | Medium | Login messages reveal whether a username exists | Confirmed (TC-04 and TC-04b show both messages) |
+| ID | Title | Severity | Priority | Status |
+|----|-------|----------|----------|--------|
+| BUG-001 | Real domain flagged as typosquatting | Medium | High | Open, confirmed |
+| BUG-002 | Guest scan report is lost on page refresh | Low | Low | Not yet reproduced |
+| BUG-003 | Wrong file type is rejected late with a vague message | Low | Low | Not yet reproduced |
+| BUG-004 | Login messages reveal whether a username exists | Medium | High | Open, confirmed |
+| BUG-005 | `.EML` extension in capitals is rejected | Low | Medium | Open, confirmed |
+| BUG-006 | Username made only of spaces is accepted | Medium | Medium | Open, confirmed |
+| BUG-007 | Empty email returns a scan result | Low | Medium | Open, confirmed |
 
 ---
 
 ## BUG-001: Real domain flagged as typosquatting
-- **Severity:** Medium (wrong verdict, can mislead an analyst)
-- **Steps:** Open /scan, upload `src/test/resources/testdata/latimes-link.eml` (contains only a link to https://www.latimes.com/), click Analyse Now.
-- **Expected:** latimes.com is not reported as a typosquat.
-- **Actual:** the report says the brand "time" is embedded in the non-brand domain "latimes.com".
-- **Likely cause:** the brand check seems to match plain text, so a short brand name matches any domain that happens to contain those letters.
-- **Evidence:** _add screenshot of the report_
+- **Steps:** Send `POST /scan/url` with `{"url": "https://www.latimes.com/"}`.
+- **Expected:** `typosquatting.detected` is `false`.
+- **Actual:** `typosquatting.detected` is `true`.
+- **Impact:** A legitimate site can be reported as a threat.
+- **Likely cause:** The brand name "time" is matched inside "latimes".
+- **Automated test:** `KnownBugTest.realDomainIsNotTyposquatting`
 
-## BUG-002: Guest scan report disappears on page refresh
-- **Severity:** Low
-- **Steps:** Without logging in, scan an .eml file. On the report page, press F5.
-- **Expected:** the report stays, or the user is told that the report is only saved for signed-in users.
-- **Actual (from the frontend code):** the page shows "Result not found." because guest results are kept only in memory. The scan page says "No account needed", so this can surprise users.
-- **Evidence:** _add screenshot after confirming_
+## BUG-002: Guest scan report is lost on page refresh
+- **Steps:** Without logging in, scan an `.eml` file, then refresh the report page.
+- **Expected:** The report stays, or the user is warned that it is not saved.
+- **Suspected actual:** "Result not found." is shown.
+- **Source:** Code review.
 
 ## BUG-003: Wrong file type is rejected late with a vague message
-- **Severity:** Low
-- **Steps:** Open /scan, choose a `.txt` file through the file picker (drag and drop is checked, the picker is not), click Analyse Now.
-- **Expected:** "Only .eml files are accepted" straight away, as with drag and drop.
-- **Actual:** the full loading screen runs, then a generic "Scan failed" message appears.
-- **Evidence:** _add screenshot after confirming_
+- **Steps:** On `/scan`, choose a `.txt` file with the file picker and click Analyse Now.
+- **Expected:** "Only .eml files are accepted" is shown immediately.
+- **Suspected actual:** The loading screen runs, then a generic failure message is shown.
+- **Source:** Code review.
 
 ## BUG-004: Login messages reveal whether a username exists
-- **Severity:** Medium (security: username enumeration)
-- **Steps:** Try to log in with an unknown username, then with a real username and a wrong password.
-- **Expected:** the same message in both cases, for example "Invalid username or password".
-- **Actual:** "Username not found" for the first, "Incorrect password" for the second, so an attacker can find which usernames exist.
-- **Evidence:** automated tests `unknownUsernameShowsError` and `wrongPasswordShowsError`
+- **Steps:** Log in with an unknown username. Then log in with a real username and a wrong password.
+- **Expected:** Both show the same message.
+- **Actual:** "Username not found" and "Incorrect password".
+- **Impact:** An attacker can find valid usernames.
+- **Automated test:** `KnownBugTest.loginErrorsLookTheSame`
+
+## BUG-005: `.EML` extension in capitals is rejected
+- **Steps:** Upload an email file named `MAIL.EML`.
+- **Expected:** Status 200 and a scan report.
+- **Actual:** Status 400.
+- **Likely cause:** The extension check is case-sensitive.
+- **Automated test:** `KnownBugTest.upperCaseExtensionAccepted`
+
+## BUG-006: Username made only of spaces is accepted
+- **Steps:** Register with a username containing only spaces (three or more).
+- **Expected:** Status 400.
+- **Actual:** Status 201 and the account is created.
+- **Likely cause:** The length is checked without trimming.
+- **Automated test:** `KnownBugTest.blankUsernameRejected`
+
+## BUG-007: Empty email returns a scan result
+- **Steps:** Send `POST /scan/email` with `{"raw_email": ""}`.
+- **Expected:** Status 400.
+- **Actual:** Status 200 with a scan result.
+- **Automated test:** `KnownBugTest.emptyEmailRejected`
