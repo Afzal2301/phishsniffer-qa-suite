@@ -2,6 +2,8 @@ package com.phishsniffer.qa.base;
 
 import java.time.Duration;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -13,6 +15,8 @@ import static io.restassured.RestAssured.given;
 
 public class BaseTest {
 
+    private static final Logger log = LogManager.getLogger(BaseTest.class);
+
     protected static final String BASE_URL =
             System.getProperty("baseUrl", "https://phishsniffer.onrender.com");
 
@@ -23,10 +27,11 @@ public class BaseTest {
         for (int attempt = 1; attempt <= 12; attempt++) {
             try {
                 if (given().get(BASE_URL).statusCode() == 200) {
+                    log.info("Server is up");
                     return;
                 }
             } catch (Exception e) {
-                System.out.println("Server not ready: " + e.getMessage());
+                log.warn("Server not ready: {}", e.getMessage());
             }
             Thread.sleep(10_000);
         }
@@ -42,6 +47,7 @@ public class BaseTest {
         } else {
             options.addArguments("--start-maximized");
         }
+        log.info("Starting Chrome");
         driver = new ChromeDriver(options);
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(60));
     }
@@ -49,6 +55,7 @@ public class BaseTest {
     @AfterMethod(alwaysRun = true)
     public void stopBrowser() {
         if (driver != null) {
+            log.info("Closing Chrome");
             driver.quit();
             driver = null;
         }
