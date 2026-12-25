@@ -12,7 +12,7 @@ register, login, logout and scanning an `.eml` file.
 - TestNG
 - Page Object Model
 - GitHub Actions (headless run on every push)
-
+- REST Assured (server wake-up and test user setup)
 ## Project structure
 ```
 src/test/java/com/phishsniffer/qa
