@@ -101,4 +101,3 @@ GitHub Actions runs the full suite headless against the live app on every push a
 
 1. Database checks with JDBC against a local SQLite database: password is stored hashed, each scan is linked to the right user, and delete removes the row.
 2. UI tests for history, export and URL scan, which are covered at API level today.
-3. Cucumber for a few business-readable scenarios (optional).
